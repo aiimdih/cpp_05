@@ -13,45 +13,65 @@ public:
     int getGrade() const { return grade; }
     void incrementGrade();
     void decrementGrade();
-	void signForm();
+	void signForm( Bureaucrat &b);
 };
 
-class form
+class Form
 {
 private:
+	int grade;
     std::string name;
     bool isSigned;
     int const gradeToSign;
     int const gradeToExecute;
 public:
 	Form ();
-	Form::Form(std::string name, const int signGrade, const int execGrade);
-	void beSigned();
+	Form(std::string name, int grade, const int signGrade, const int execGrade);
+	void beSigned(Bureaucrat &b);
+    void setGrade(int newGrade) { grade = newGrade; }
+    int getGrade() const { return grade; }
+	bool getSignature() const{return isSigned;}
+	const std::string getName() const{return name;}
+	int getSignGrade() const{return grade;}
+	int getExecGrade() const{return gradeToExecute;}
 };
 
-	
-Form::Form(std::string name, const int signGrade, const int execGrade);
+Form::Form(std::string _name, int _grade, const int _signGrade, const int _execGrade):
+	name(_name), grade(_grade) ,gradeToSign(_signGrade), gradeToExecute(_execGrade)
 {
-	if grade
+	if (gradeToSign > 150 || gradeToExecute > 150)
+		throw std::runtime_error("grade too low");
+	if (gradeToSign < 1 || gradeToExecute < 1)
+		throw std::runtime_error("grade too high");
 }
 
 Form::Form()
+	: gradeToSign(150), gradeToExecute(150)
 {
-	isSigned = False;
+	isSigned = false;
     if (grade < 1)
         throw std::runtime_error("Grade too high");
 	if (grade > 150)
         throw std::runtime_error("Grade too high");
 }
 	
-void form::beSigned(Bureaucrat b)
+void Form::beSigned(Bureaucrat &b)
 {
-	isSigned = True;
+	isSigned = true;
 }
 
-void form::signForm(Bureaucrat b)
+std::ostream& operator<<(std::ostream& out, const Form& f) {
+	out << "Form name: " << f.getName() << std::endl;
+	out << "Form is signed: " << (f.getSignature() ? "true" : "false") << std::endl;
+	out << "Required grade to sign it: " << f.getSignGrade() << std::endl;
+	out << "Required grade to execute it: " << f.getExecGrade() << std::endl;
+	return out;
+}
+
+void Bureaucrat::signForm(Bureaucrat &b)
 {
-	beSigned();
+	Form f;
+	f.beSigned(b);
 }
 
 std::ostream& operator<<(std::ostream& os, const Bureaucrat& bureaucrat)
@@ -78,8 +98,11 @@ int main()
 {
     try
     {
-        Bureaucrat b("Alice", 1);
-        std::cout << b << std::endl;
+		Form f("molkhir",2, 1, 1);
+        std::cout << f << std::endl;
+        Bureaucrat b("Alice", 3);
+		f.beSigned(b);
+        std::cout << f << std::endl;
         b.incrementGrade(); 
     }
     catch (const std::exception& e)
