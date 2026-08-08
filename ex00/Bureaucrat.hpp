@@ -1,16 +1,38 @@
-#include <iostream>
+#ifndef BUREAUCRAT_HPP
+# define BUREAUCRAT_HPP
 
-class Bureaucrat
-{
-private:
-    const std::string name;
-    int grade;
-public:
-    Bureaucrat(std::string name, int grade);
-    std::string getName() const { return name; }
-    void setGrade(int newGrade) { grade = newGrade; }
-    int getGrade() const { return grade; }
-    void incrementGrade();
-    void decrementGrade();
+# include <iostream>
+
+class Bureaucrat {
+	private:
+		const std::string _name;
+		int	_grade;
+	public:
+
+		class GradeTooHighException : public std::exception {
+			public:
+				const char* what() const throw();
+		};
+
+		class GradeTooLowException : public std::exception {
+			public:
+				const char* what() const throw();
+		};
+
+		Bureaucrat();
+		Bureaucrat(int grade, std::string name);
+		Bureaucrat(const Bureaucrat & other);
+		Bureaucrat& operator=(const Bureaucrat & other);
+		~Bureaucrat();
+
+		int	getGrade() const;
+		const std::string getName() const;
+
+		void incrementGrade();
+		void decrementGrade();
+
 };
-std::ostream& operator<<(std::ostream& os, const Bureaucrat& bureaucrat);
+
+std::ostream& operator<<(std::ostream& out, const Bureaucrat& b);
+
+#endif

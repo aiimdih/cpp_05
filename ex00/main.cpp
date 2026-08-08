@@ -1,4 +1,3 @@
-#include <iostream>
 #include "Bureaucrat.hpp"
 
 void invalidGradeToConstructor() {
@@ -7,7 +6,7 @@ void invalidGradeToConstructor() {
 	std::cout << "-------------------------------------------------------------------------" << std::endl;
 	
 	try {
-	 	Bureaucrat a("Juan", 0);
+		Bureaucrat a(0, "Juan");
 	}
 	catch (std::exception & e) {
 		std::cerr << e.what() << std::endl;
@@ -21,7 +20,7 @@ void incrementHighestGrade() {
 	std::cout << "----------  Test 2 : incrementing the highest possible grade  -----------" << std::endl;
 	std::cout << "-------------------------------------------------------------------------" << std::endl;
 
-	Bureaucrat a("Juan", 2);
+	Bureaucrat a(2, "Juan");
 	std::cout << "- Bureaucrat info: ";
 	std::cout << a;
 
@@ -52,18 +51,19 @@ void decrementLowestGrade() {
 	std::cout << "-------------------------------------------------------------------------" << std::endl;
 	std::cout << "-----------  Test 3 : decrementing the lowest possible grade  -----------" << std::endl;
 	std::cout << "-------------------------------------------------------------------------" << std::endl;
-
-	Bureaucrat c("Oz", 150);
+	
+	Bureaucrat c(150, "Oz");
 
 	try {
 		std::cout << ">> Decrementing grade 150 : " << std::endl;
 
 		c.decrementGrade();
+
 	}
 	catch (std::exception & e) {
 		std::cerr << "* caught the exception : " << e.what() << std::endl;
 	}
-
+	
 	std::cout << "-------------------------------------------------------------------------" << std::endl;
 }
 

@@ -1,122 +1,59 @@
+#include "Bureaucrat.hpp"
+#include "PresidentialPardonForm.hpp"
+#include "ShrubberyCreationForm.hpp"
+#include "RobotomyRequestForm.hpp"
 
-#include <iostream>
-
-class Bureaucrat
+void formsNotSignedTest()
 {
-private:
-    std::string name;
-    int grade;
-public:
-    Bureaucrat(std::string name, int grade) : name(name), grade(grade) {}
-    std::string getName() const { return name; }
-    void setName(const std::string& newName) { name = newName; }
-    void setGrade(int newGrade) { grade = newGrade; }
-    int getGrade() const { return grade; }
-    void incrementGrade();
-    void decrementGrade();
-	void signForm( Bureaucrat &b);
-};
+	std::cout << "-----------------------------------------------" << std::endl;
+	std::cout << "-------------------  Test 1 -------------------" << std::endl;
+	std::cout << "-----------------------------------------------" << std::endl;
+	Bureaucrat b(120, "Juan");
+	PresidentialPardonForm pres("president");
 
-class Form
-{
-private:
-	int grade;
-    std::string name;
-    bool isSigned;
-    int const gradeToSign;
-    int const gradeToExecute;
-public:
-	Form ();
-	Form(std::string name, int grade, const int signGrade, const int execGrade);
-	void beSigned(Bureaucrat &b);
-    void setGrade(int newGrade) { grade = newGrade; }
-    int getGrade() const { return grade; }
-	bool getSignature() const{return isSigned;}
-	const std::string getName() const{return name;}
-	int getSignGrade() const{return grade;}
-	int getExecGrade() const{return gradeToExecute;}
+	try {
+		// attempting to execute a form that hasn't been signed yet
+		pres.execute(b);
+	}
+	catch (std::exception& e) {
+		std::cerr << "caught the exception: " << e.what() << std::endl;
+	}
 
-};
+	Bureaucrat b2(1, "Joe");
 
-class  ShrubberyCreationForm
-{
-	public:
-		void ShrubberyCreationForm();
-		void ShrubberyCreationForm(std::string target);
+	// attempting to execute the form but the form is not signed yet
+	b2.executeForm(pres);
+	// this is fine now
+	b2.signForm(pres);
+	b2.executeForm(pres);
+	std::cout << "-----------------------------------------------" << std::endl;
 }
 
-Form::Form(std::string _name, int _grade, const int _signGrade, const int _execGrade):
-	name(_name), grade(_grade) ,gradeToSign(_signGrade), gradeToExecute(_execGrade)
+void formsActionsTest()
 {
-	if (gradeToSign > 150 || gradeToExecute > 150)
-		throw std::runtime_error("grade too low");
-	if (gradeToSign < 1 || gradeToExecute < 1)
-		throw std::runtime_error("grade too high");
-}
+	std::cout << "-------------------  Test 2 -------------------" << std::endl;
+	std::cout << "-----------------------------------------------" << std::endl;
+	Bureaucrat b(1, "Juan");
 
-Form::Form()
-	: gradeToSign(150), gradeToExecute(150)
-{
-	isSigned = false;
-    if (grade < 1)
-        throw std::runtime_error("Grade too high");
-	if (grade > 150)
-        throw std::runtime_error("Grade too high");
-}
-	
-void Form::beSigned(Bureaucrat &b)
-{
-	isSigned = true;
-}
+	ShrubberyCreationForm shrub("target1");
+	RobotomyRequestForm rob("target2");
+	PresidentialPardonForm pres("target3");
 
-std::ostream& operator<<(std::ostream& out, const Form& f) {
-	out << "Form name: " << f.getName() << std::endl;
-	out << "Form is signed: " << (f.getSignature() ? "true" : "false") << std::endl;
-	out << "Required grade to sign it: " << f.getSignGrade() << std::endl;
-	out << "Required grade to execute it: " << f.getExecGrade() << std::endl;
-	return out;
-}
+	b.signForm(shrub);
+	b.signForm(rob);
+	b.signForm(pres);
 
-void Bureaucrat::signForm(Bureaucrat &b)
-{
-	Form f;
-	f.beSigned(b);
-}
-
-std::ostream& operator<<(std::ostream& os, const Bureaucrat& bureaucrat)
-{
-    os << bureaucrat.getName() << ", bureaucrat grade " << bureaucrat.getGrade();
-    return os;
-}
-
-void Bureaucrat::incrementGrade()
-{
-    if (grade <= 1)
-        throw std::runtime_error("Grade too high");
-    grade--;
-}
-
-void Bureaucrat::decrementGrade()
-{
-    if (grade >= 150)
-        throw std::runtime_error("Grade too low");
-    grade++;
+	std::cout << std::endl;
+	b.executeForm(shrub);
+	std::cout << std::endl;
+	b.executeForm(rob);
+	std::cout << std::endl;
+	b.executeForm(pres);
+	std::cout << "-----------------------------------------------" << std::endl;
 }
 
 int main()
 {
-    try
-    {
-		Form f("molkhir",2, 1, 1);
-        std::cout << f << std::endl;
-        Bureaucrat b("Alice", 3);
-		f.beSigned(b);
-        std::cout << f << std::endl;
-        b.incrementGrade(); 
-    }
-    catch (const std::exception& e)
-    {
-        std::cerr << "Error: " << e.what() << std::endl;
-    }
-    return 0;
+	formsNotSignedTest();
+	formsActionsTest();
 }
